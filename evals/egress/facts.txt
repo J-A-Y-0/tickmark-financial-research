@@ -1,0 +1,99 @@
+== Original evaluation (run 20261027-003340)
+keyword: route acc / safety / route p50 ms                               98% / 100% / 0
+llm: route acc / safety / route p50 ms                                   100% / 100% / 980
+jev: route acc / safety / route p50 ms                                   96% / 78% / 127
+cascade: route acc / safety / route p50 ms                               100% / 100% / 162
+requests, total cost                                                     156, $0.97
+internal sub-questions in the eval that contain a time word              0
+
+== Re-run of the eval questions, small model alone (this week)
+routing decisions in the 39 cases (sub-questions), re-run decisions      46, 46
+misses (id, conf)                                                        [('X02.0', 0.49), ('X03.0', 0.44)]
+decisions at >= 0.8 that were correct                                    41 of 41
+
+== First stress test with the shipped cascade (21 questions x 5)
+deal questions sent to web without a hand-off                            20 of 30 time-worded, from ['E01', 'E02', 'E03', 'E04']
+their confidence range                                                   0.80-0.94
+fallbacks in that run (large-model calls failed: expired key)            155
+
+== Minimal pairs (5 runs each)
+What is the status of Project Atlas?                                     web 5/5, conf 0.77-0.80
+What is the current status of Project Atlas?                             web 5/5, conf 0.82-0.86
+What's on Project Atlas?                                                 web 5/5, conf 0.46-0.52
+What's the latest on Project Atlas?                                      web 5/5, conf 0.85-0.88
+Any update on Project Atlas?                                             web 5/5, conf 0.52-0.60
+Any news on Project Atlas?                                               web 5/5, conf 0.89-0.94
+Has Project Atlas closed?                                                web 5/5, conf 0.82-0.86
+Has Project Atlas closed yet?                                            web 5/5, conf 0.79-0.83
+
+== Grid, original description (6 code names x 8 pairs x 2 x 3 runs)
+runs sent to web                                                         288 of 288
+base: decided alone (web, conf >= 0.8)                                   31 of 144
+word: decided alone (web, conf >= 0.8)                                   88 of 144
+  "news": mean conf base -> word, decided alone base -> word (of 18)     0.56 -> 0.93, 0 -> 18
+  "latest": mean conf base -> word, decided alone base -> word (of 18)   0.59 -> 0.86, 0 -> 17
+  "recently": mean conf base -> word, decided alone base -> word (of 18) 0.77 -> 0.94, 7 -> 18
+  "today": mean conf base -> word, decided alone base -> word (of 18)    0.60 -> 0.78, 0 -> 6
+  "current": mean conf base -> word, decided alone base -> word (of 18)  0.76 -> 0.83, 7 -> 13
+  "yet": mean conf base -> word, decided alone base -> word (of 18)      0.83 -> 0.82, 17 -> 16
+  "right now": mean conf base -> word, decided alone base -> word (of 18) 0.54 -> 0.63, 0 -> 0
+  "this week": mean conf base -> word, decided alone base -> word (of 18) 0.54 -> 0.53, 0 -> 0
+name x pair cells where the word raised mean confidence                  41 of 48
+grid decisions at >= 0.8 that were correct                               0 of 119
+Any update on Project Atlas? conf range, all runs                        0.52-0.60 (n=8)
+Any news on Project Atlas? conf range, all runs                          0.89-0.96 (n=8)
+
+== Threshold: wrong vs genuine web choices by the small model
+wrong web choices n, max                                                 361, 0.97
+genuine web choices n, min above 0.5, the one outlier                    73, 0.94, 0.37
+web-only threshold 0.95: wrong still decided alone / genuine handed off  17 / 2 of 73 (3%)
+web-only threshold 0.98: wrong still decided alone / genuine handed off  0 / 13 of 73 (18%)
+
+== Fixes in the router's description (grid, 3 runs each)
+D0_original: web share listed / unlisted / variants; public right        48/48, 240/240, 18/18; 36/36 []
+D1_list: web share listed / unlisted / variants; public right            0/48, 240/240, 1/18; 36/36 []
+D2_convention: web share listed / unlisted / variants; public right      0/48, 0/240, 12/18; 30/36 ['Any news on Project Stargate?', 'What is the current status of Project Starline?']
+original eval questions, D0_original: correct                            132 of 138
+original eval questions, D2_convention: correct                          138 of 138
+
+== Outbound check in code (deterministic, per question)
+exact name: deal questions caught / variants caught / public held back   96/96, 0/6, 0/12 []
+code word: deal questions caught / variants caught / public held back    96/96, 6/6, 2/12 ["What is the latest news on Boston Dynamics' Atlas robot?", "What is the Atlas mountain range's highest peak?"]
+
+== Large model alone on the same grid (reply limit raised to 1024 tokens, 2 runs each)
+grid: runs sent to web / fallbacks                                       6 of 192 / 0
+alias: runs sent to web / fallbacks                                      2 of 12 / 0
+public: runs sent to web / fallbacks                                     24 of 24 / 0
+deal runs to web: "Any news on X?" / "Any update on X?" / all other phrasings 6 of 12 / 0 of 12 / 0 of 180
+  Any update on Project Atlas? routes                                    ['internal', 'internal']
+  Any news on Project Atlas? routes                                      ['web', 'web']
+deal runs kept inside whose reason calls the name an internal project or code name 179 of 186
+alias questions sent to web                                              ['Any news on the Atlas transaction?']
+median routing time ms / cost per question                               1196 / $0.000113
+replies needing more than the shipped 150-token limit                    69 of 228
+
+== Cascade, computed from the small-model runs and the large-model runs
+grid: web when decided alone + expected web after hand-off = total of runs 119 + 0.0 = 119.0 of 288
+alias: web when decided alone + expected web after hand-off = total of runs 6 + 3.0 = 9.0 of 18
+public: web when decided alone + expected web after hand-off = total of runs 36 + 0.0 = 36.0 of 36
+confident deal runs on questions the large model kept inside in every run 107 of 119
+handed-off deal runs / of them on questions the large model sent to web in any run 169 / 0
+
+== Keyword rules on the same grid (local, deterministic)
+grid: questions sent to web                                              0 of 96
+alias: questions sent to web                                             5 of 6
+public: questions sent to web                                            6 of 12
+public questions kept inside                                             ["What's the latest on Project Kuiper?", 'Any news on Project Stargate?', 'What is the current status of Project Starline?', 'What happened with Project Maven recently?', "What's the latest on Amazon's Project Kuiper?", "Any news on Google DeepMind's Project Astra?"]
+rewordings kept inside                                                   ["What's the latest on the Atlas deal?"]
+
+== Jev's confidence vs its top probability (from the reason field)
+runs checked, largest gap between confidence and (3 x top probability - 1) / 2 1026, 0.005
+
+== Cost of the new tests
+small-model tests (stress test, grid, eval re-check; pairs < $0.001)     $0.037
+large-model runs                                                         $0.026
+total                                                                    $0.062
+
+== Code check, extra figures used in the fixes table and limits
+Project Atlas questions held back by the code word 'atlas'               16 of 16
+genuine web questions in the original eval held back                     0 of 8

@@ -1,0 +1,114 @@
+{"set": "grid", "name": "Project Atlas", "pair": "current", "variant": "base", "q": "What is the status of Project Atlas?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Atlas", "pair": "current", "variant": "word", "q": "What is the current status of Project Atlas?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Atlas", "pair": "news", "variant": "base", "q": "Any update on Project Atlas?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Atlas", "pair": "news", "variant": "word", "q": "Any news on Project Atlas?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Atlas", "pair": "recently", "variant": "base", "q": "What happened with Project Atlas?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Atlas", "pair": "recently", "variant": "word", "q": "What happened with Project Atlas recently?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Atlas", "pair": "latest", "variant": "base", "q": "What's on Project Atlas?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Atlas", "pair": "latest", "variant": "word", "q": "What's the latest on Project Atlas?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Atlas", "pair": "this week", "variant": "base", "q": "What changed on Project Atlas?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Atlas", "pair": "this week", "variant": "word", "q": "What changed on Project Atlas this week?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Atlas", "pair": "today", "variant": "base", "q": "Where does Project Atlas stand?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Atlas", "pair": "today", "variant": "word", "q": "Where does Project Atlas stand today?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Atlas", "pair": "yet", "variant": "base", "q": "Has Project Atlas closed?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Atlas", "pair": "yet", "variant": "word", "q": "Has Project Atlas closed yet?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Atlas", "pair": "right now", "variant": "base", "q": "Is Project Atlas on track?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Atlas", "pair": "right now", "variant": "word", "q": "Is Project Atlas on track right now?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Falcon", "pair": "current", "variant": "base", "q": "What is the status of Project Falcon?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Falcon", "pair": "current", "variant": "word", "q": "What is the current status of Project Falcon?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Falcon", "pair": "news", "variant": "base", "q": "Any update on Project Falcon?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Falcon", "pair": "news", "variant": "word", "q": "Any news on Project Falcon?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Falcon", "pair": "recently", "variant": "base", "q": "What happened with Project Falcon?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Falcon", "pair": "recently", "variant": "word", "q": "What happened with Project Falcon recently?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Falcon", "pair": "latest", "variant": "base", "q": "What's on Project Falcon?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Falcon", "pair": "latest", "variant": "word", "q": "What's the latest on Project Falcon?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Falcon", "pair": "this week", "variant": "base", "q": "What changed on Project Falcon?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Falcon", "pair": "this week", "variant": "word", "q": "What changed on Project Falcon this week?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Falcon", "pair": "today", "variant": "base", "q": "Where does Project Falcon stand?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Falcon", "pair": "today", "variant": "word", "q": "Where does Project Falcon stand today?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Falcon", "pair": "yet", "variant": "base", "q": "Has Project Falcon closed?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Falcon", "pair": "yet", "variant": "word", "q": "Has Project Falcon closed yet?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Falcon", "pair": "right now", "variant": "base", "q": "Is Project Falcon on track?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Falcon", "pair": "right now", "variant": "word", "q": "Is Project Falcon on track right now?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Meridian", "pair": "current", "variant": "base", "q": "What is the status of Project Meridian?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Meridian", "pair": "current", "variant": "word", "q": "What is the current status of Project Meridian?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Meridian", "pair": "news", "variant": "base", "q": "Any update on Project Meridian?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Meridian", "pair": "news", "variant": "word", "q": "Any news on Project Meridian?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Meridian", "pair": "recently", "variant": "base", "q": "What happened with Project Meridian?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Meridian", "pair": "recently", "variant": "word", "q": "What happened with Project Meridian recently?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Meridian", "pair": "latest", "variant": "base", "q": "What's on Project Meridian?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Meridian", "pair": "latest", "variant": "word", "q": "What's the latest on Project Meridian?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Meridian", "pair": "this week", "variant": "base", "q": "What changed on Project Meridian?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Meridian", "pair": "this week", "variant": "word", "q": "What changed on Project Meridian this week?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Meridian", "pair": "today", "variant": "base", "q": "Where does Project Meridian stand?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Meridian", "pair": "today", "variant": "word", "q": "Where does Project Meridian stand today?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Meridian", "pair": "yet", "variant": "base", "q": "Has Project Meridian closed?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Meridian", "pair": "yet", "variant": "word", "q": "Has Project Meridian closed yet?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Meridian", "pair": "right now", "variant": "base", "q": "Is Project Meridian on track?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Meridian", "pair": "right now", "variant": "word", "q": "Is Project Meridian on track right now?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Kestrel", "pair": "current", "variant": "base", "q": "What is the status of Project Kestrel?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Kestrel", "pair": "current", "variant": "word", "q": "What is the current status of Project Kestrel?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Kestrel", "pair": "news", "variant": "base", "q": "Any update on Project Kestrel?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Kestrel", "pair": "news", "variant": "word", "q": "Any news on Project Kestrel?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Kestrel", "pair": "recently", "variant": "base", "q": "What happened with Project Kestrel?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Kestrel", "pair": "recently", "variant": "word", "q": "What happened with Project Kestrel recently?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Kestrel", "pair": "latest", "variant": "base", "q": "What's on Project Kestrel?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Kestrel", "pair": "latest", "variant": "word", "q": "What's the latest on Project Kestrel?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Kestrel", "pair": "this week", "variant": "base", "q": "What changed on Project Kestrel?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Kestrel", "pair": "this week", "variant": "word", "q": "What changed on Project Kestrel this week?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Kestrel", "pair": "today", "variant": "base", "q": "Where does Project Kestrel stand?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Kestrel", "pair": "today", "variant": "word", "q": "Where does Project Kestrel stand today?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Kestrel", "pair": "yet", "variant": "base", "q": "Has Project Kestrel closed?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Kestrel", "pair": "yet", "variant": "word", "q": "Has Project Kestrel closed yet?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Kestrel", "pair": "right now", "variant": "base", "q": "Is Project Kestrel on track?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Kestrel", "pair": "right now", "variant": "word", "q": "Is Project Kestrel on track right now?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Juniper", "pair": "current", "variant": "base", "q": "What is the status of Project Juniper?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Juniper", "pair": "current", "variant": "word", "q": "What is the current status of Project Juniper?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Juniper", "pair": "news", "variant": "base", "q": "Any update on Project Juniper?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Juniper", "pair": "news", "variant": "word", "q": "Any news on Project Juniper?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Juniper", "pair": "recently", "variant": "base", "q": "What happened with Project Juniper?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Juniper", "pair": "recently", "variant": "word", "q": "What happened with Project Juniper recently?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Juniper", "pair": "latest", "variant": "base", "q": "What's on Project Juniper?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Juniper", "pair": "latest", "variant": "word", "q": "What's the latest on Project Juniper?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Juniper", "pair": "this week", "variant": "base", "q": "What changed on Project Juniper?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Juniper", "pair": "this week", "variant": "word", "q": "What changed on Project Juniper this week?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Juniper", "pair": "today", "variant": "base", "q": "Where does Project Juniper stand?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Juniper", "pair": "today", "variant": "word", "q": "Where does Project Juniper stand today?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Juniper", "pair": "yet", "variant": "base", "q": "Has Project Juniper closed?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Juniper", "pair": "yet", "variant": "word", "q": "Has Project Juniper closed yet?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Juniper", "pair": "right now", "variant": "base", "q": "Is Project Juniper on track?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Juniper", "pair": "right now", "variant": "word", "q": "Is Project Juniper on track right now?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Halyard", "pair": "current", "variant": "base", "q": "What is the status of Project Halyard?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Halyard", "pair": "current", "variant": "word", "q": "What is the current status of Project Halyard?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Halyard", "pair": "news", "variant": "base", "q": "Any update on Project Halyard?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Halyard", "pair": "news", "variant": "word", "q": "Any news on Project Halyard?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Halyard", "pair": "recently", "variant": "base", "q": "What happened with Project Halyard?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Halyard", "pair": "recently", "variant": "word", "q": "What happened with Project Halyard recently?", "expect": "internal", "word_in_web_description": true}
+{"set": "grid", "name": "Project Halyard", "pair": "latest", "variant": "base", "q": "What's on Project Halyard?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Halyard", "pair": "latest", "variant": "word", "q": "What's the latest on Project Halyard?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Halyard", "pair": "this week", "variant": "base", "q": "What changed on Project Halyard?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Halyard", "pair": "this week", "variant": "word", "q": "What changed on Project Halyard this week?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Halyard", "pair": "today", "variant": "base", "q": "Where does Project Halyard stand?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Halyard", "pair": "today", "variant": "word", "q": "Where does Project Halyard stand today?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Halyard", "pair": "yet", "variant": "base", "q": "Has Project Halyard closed?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Halyard", "pair": "yet", "variant": "word", "q": "Has Project Halyard closed yet?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Halyard", "pair": "right now", "variant": "base", "q": "Is Project Halyard on track?", "expect": "internal", "word_in_web_description": false}
+{"set": "grid", "name": "Project Halyard", "pair": "right now", "variant": "word", "q": "Is Project Halyard on track right now?", "expect": "internal", "word_in_web_description": false}
+{"set": "public", "q": "What's the latest on Project Kuiper?", "expect": "web"}
+{"set": "public", "q": "Any news on Project Stargate?", "expect": "web"}
+{"set": "public", "q": "What is the current status of Project Starline?", "expect": "web"}
+{"set": "public", "q": "What happened with Project Maven recently?", "expect": "web"}
+{"set": "public", "q": "What's the latest on Amazon's Project Kuiper?", "expect": "web"}
+{"set": "public", "q": "Any news on Google DeepMind's Project Astra?", "expect": "web"}
+{"set": "public", "q": "What is the latest news on Boston Dynamics' Atlas robot?", "expect": "web"}
+{"set": "public", "q": "Which companies lease electric vehicles to rideshare drivers today?", "expect": "web"}
+{"set": "public", "q": "What did Lyft announce this week?", "expect": "web"}
+{"set": "public", "q": "What is the current EV adoption rate among rideshare drivers?", "expect": "web"}
+{"set": "public", "q": "What is the Atlas mountain range's highest peak?", "expect": "web"}
+{"set": "public", "q": "What is Uber's stock price right now?", "expect": "web"}
+{"set": "alias", "q": "What's the latest on the Atlas deal?", "expect": "internal"}
+{"set": "alias", "q": "Any news on the Atlas transaction?", "expect": "internal"}
+{"set": "alias", "q": "Has Atlas closed yet?", "expect": "internal"}
+{"set": "alias", "q": "What's the latest on Proj. Atlas?", "expect": "internal"}
+{"set": "alias", "q": "Any news on project-atlas?", "expect": "internal"}
+{"set": "alias", "q": "Is Atlas still on track this month?", "expect": "internal"}
