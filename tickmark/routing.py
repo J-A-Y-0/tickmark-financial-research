@@ -105,6 +105,12 @@ Rules:
 - Respond with JSON only: {{"route": "filings" | "internal" | "web", "reason": "<one short sentence>"}}"""
 
 
+# Claude decides for itself how much to think before replying, and thinking counts against
+# max_tokens. At 150 tokens, 69 of 228 routing replies were cut off and fell back to the
+# keyword rules (evals/egress). 1,024 leaves room for the thinking and the JSON answer.
+ROUTER_MAX_TOKENS = 1024
+
+
 class LLMRouter:
     name = "llm"
 
@@ -116,7 +122,7 @@ class LLMRouter:
     def route(self, question: str) -> RouteDecision:
         started = time.perf_counter()
         try:
-            completion = self.chat.complete(self.system, f"Question: {question}", max_tokens=150, json_mode=True)
+            completion = self.chat.complete(self.system, f"Question: {question}", max_tokens=ROUTER_MAX_TOKENS, json_mode=True)
         except LLMError as exc:
             return _fallback(self.fallback, question, started, f"llm error: {exc}")
         try:

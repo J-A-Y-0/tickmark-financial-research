@@ -29,10 +29,12 @@ class FakeChat:
         self.fail = fail
         self.fail_stream = fail_stream
         self.complete_calls: list[tuple[str, str]] = []
+        self.max_tokens: list[int] = []
         self.stream_calls: list[tuple[str, str]] = []
 
     def complete(self, system, user, *, max_tokens=800, json_mode=False):
         self.complete_calls.append((system, user))
+        self.max_tokens.append(max_tokens)
         if self.fail:
             raise LLMError("provider down")
         text = self.replies.pop(0) if self.replies else "{}"
