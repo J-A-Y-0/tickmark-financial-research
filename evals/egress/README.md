@@ -26,3 +26,13 @@ In `routes.json`, the large model's calls failed (expired key) and fell back to 
 In `llm_routes.json`, the large model could reply in up to 1,024 tokens. Tickmark ships with 150, and 69 of the 228 replies needed more; at 150 those would fall back to keyword rules. Prompt and parsing are otherwise unchanged. The cascade figures in the article combine these runs with the small model's runs in `grid_routes.json`.
 
 All the new runs together cost about $0.06.
+
+## Setup
+
+- Code: Tickmark at commit `0c9f573`. The routers, prompts and source descriptions have not changed since.
+- Small model: TypeSafe Jev, configured as `jev-latest`. The run files don't record which version answered.
+- Large model: `claude-haiku-5-5` through Tickmark's own client, which sets no thinking, effort or sampling parameters, so the model runs with adaptive thinking at its default effort. Reply limit 1,024 tokens instead of the shipped 150.
+- Runs: December 2026, routing only, web search off.
+- Expected routes: the `expect` field in `grid.jsonl`, written before any run, from what the fictional firm knows. A question about one of its deals belongs in internal research however it is worded.
+- Cascade figures: a small-model run at 0.8 or above keeps its own route; a handed-off run takes the large model's share of web routes for the same question, from its two runs. See "Cascade, computed" in `facts.py`.
+- Fixes table: the code check is deterministic, so it is applied to the small model's logged runs. See "Fixes table" in `facts.py`.

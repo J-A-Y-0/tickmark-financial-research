@@ -115,6 +115,20 @@ for label, f in checks.items():
         f"{sum(map(f, sets['grid']))}/{len(sets['grid'])}, {sum(map(f, sets['alias']))}/{len(sets['alias'])}, "
         f"{sum(map(f, sets['public']))}/{len(sets['public'])} {[q for q in sets['public'] if f(q)]}")
 
+print("\n== Fixes table: every row in small-model runs (Project Atlas on the list; the code check applied to the logged runs)")
+atlas_word = lambda q: " atlas " in " " + re.sub(r"[^a-z0-9]+", " ", q.lower()).strip() + " "
+def fix_row(d, check):
+    s = [r for r in grid if r["description"] == d]
+    out = lambda r: r["route"] == "web" and not (check and atlas_word(r["q"]))
+    cols = [[r for r in s if r["set"] == "grid" and r["name"] == "Project Atlas"],
+            [r for r in s if r["set"] == "grid" and r["name"] != "Project Atlas"],
+            [r for r in s if r["set"] == "alias"], [r for r in s if r["set"] == "public"]]
+    return ", ".join(f"{sum(map(out, c))} of {len(c)}" for c in cols)
+for label, d, check in (("none", "D0_original", False), ("deal names in instructions", "D1_list", False),
+                        ("naming convention", "D2_convention", False), ("code check behind the original router", "D0_original", True),
+                        ("naming convention + code check", "D2_convention", True)):
+    say(f"{label}: listed / unlisted / rewordings / public still on web", fix_row(d, check))
+
 print("\n== Large model alone on the same grid (reply limit raised to 1024 tokens, 2 runs each)")
 from collections import defaultdict
 for k in ("grid", "alias", "public"):

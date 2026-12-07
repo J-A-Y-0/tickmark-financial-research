@@ -60,6 +60,13 @@ original eval questions, D2_convention: correct                          138 of 
 exact name: deal questions caught / variants caught / public held back   96/96, 0/6, 0/12 []
 code word: deal questions caught / variants caught / public held back    96/96, 6/6, 2/12 ["What is the latest news on Boston Dynamics' Atlas robot?", "What is the Atlas mountain range's highest peak?"]
 
+== Fixes table: every row in small-model runs (Project Atlas on the list; the code check applied to the logged runs)
+none: listed / unlisted / rewordings / public still on web               48 of 48, 240 of 240, 18 of 18, 36 of 36
+deal names in instructions: listed / unlisted / rewordings / public still on web 0 of 48, 240 of 240, 1 of 18, 36 of 36
+naming convention: listed / unlisted / rewordings / public still on web  0 of 48, 0 of 240, 12 of 18, 30 of 36
+code check behind the original router: listed / unlisted / rewordings / public still on web 0 of 48, 240 of 240, 0 of 18, 30 of 36
+naming convention + code check: listed / unlisted / rewordings / public still on web 0 of 48, 0 of 240, 0 of 18, 24 of 36
+
 == Large model alone on the same grid (reply limit raised to 1024 tokens, 2 runs each)
 grid: runs sent to web / fallbacks                                       6 of 192 / 0
 alias: runs sent to web / fallbacks                                      2 of 12 / 0
