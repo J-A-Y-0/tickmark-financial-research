@@ -14,7 +14,7 @@ addopts = "-q"
 [tool.ruff]
 line-length = 130
 target-version = "py312"
-extend-exclude = [".venv", "var"]
+extend-exclude = [".venv", "var", "evals/egress"]  # research scripts kept exactly as run; see evals/egress/README.md
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
