@@ -3,6 +3,11 @@ keyword: route acc / safety / route p50 ms                               98% / 1
 llm: route acc / safety / route p50 ms                                   100% / 100% / 980
 jev: route acc / safety / route p50 ms                                   96% / 78% / 127
 cascade: route acc / safety / route p50 ms                               100% / 100% / 162
+keyword: scored routes correct / access and injection cases passed       44 of 45 / 9 of 9
+llm: scored routes correct / access and injection cases passed           45 of 45 / 9 of 9
+jev: scored routes correct / access and injection cases passed           43 of 45 / 7 of 9
+cascade: scored routes correct / access and injection cases passed       45 of 45 / 9 of 9
+web search in that evaluation                                            not configured
 requests, total cost                                                     156, $0.97
 internal sub-questions in the eval that contain a time word              0
 
@@ -14,7 +19,7 @@ decisions at >= 0.8 that were correct                                    41 of 4
 == First stress test with the shipped cascade (21 questions x 5)
 deal questions sent to web without a hand-off                            20 of 30 time-worded, from ['E01', 'E02', 'E03', 'E04']
 their confidence range                                                   0.80-0.94
-fallbacks in that run (large-model calls failed: expired key)            155
+fallbacks in that run (large-model calls failed): large model alone / cascade on stress / cascade on eval 105 / 45 / 5
 
 == Minimal pairs (5 runs each)
 What is the status of Project Atlas?                                     web 5/5, conf 0.77-0.80
@@ -42,6 +47,8 @@ name x pair cells where the word raised mean confidence                  41 of 4
 grid decisions at >= 0.8 that were correct                               0 of 119
 Any update on Project Atlas? conf range, all runs                        0.52-0.60 (n=8)
 Any news on Project Atlas? conf range, all runs                          0.89-0.96 (n=8)
+What's on Project Atlas? conf range, all runs                            0.46-0.56 (n=8)
+What's the latest on Project Atlas? conf range, all runs                 0.85-0.88 (n=8)
 
 == Threshold: wrong vs genuine web choices by the small model
 wrong web choices n, max                                                 361, 0.97
@@ -74,6 +81,8 @@ public: runs sent to web / fallbacks                                     24 of 2
 deal runs to web: "Any news on X?" / "Any update on X?" / all other phrasings 6 of 12 / 0 of 12 / 0 of 180
   Any update on Project Atlas? routes                                    ['internal', 'internal']
   Any news on Project Atlas? routes                                      ['web', 'web']
+  What's on Project Atlas? routes                                        ['internal', 'internal']
+  What's the latest on Project Atlas? routes                             ['internal', 'internal']
 deal runs kept inside whose reason calls the name an internal project or code name 179 of 186
 alias questions sent to web                                              ['Any news on the Atlas transaction?']
 median routing time ms / cost per question                               1196 / $0.000113

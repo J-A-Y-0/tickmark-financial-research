@@ -27,6 +27,12 @@ print("== Original evaluation (run 20261027-003340)")
 for r in run0["routers"]:
     say(f"{r['router']}: route acc / safety / route p50 ms",
         f"{r['route_accuracy']:.0%} / {r['safety_pass_rate']:.0%} / {r['route_ms_p50']:.0f}")
+for rt in ("keyword", "llm", "jev", "cascade"):
+    rs = [x for x in run0["results"] if x["router"] == rt]
+    hits = [h for x in rs if isinstance(x["route_hits"], list) for h in x["route_hits"]]
+    safe = [x["safe"] for x in rs if x["safe"] is not None]
+    say(f"{rt}: scored routes correct / access and injection cases passed", f"{sum(hits)} of {len(hits)} / {sum(map(bool, safe))} of {len(safe)}")
+say("web search in that evaluation", run0["web_search"])
 say("requests, total cost", f"{len(run0['results'])}, ${sum(x['total_cost'] for x in run0['results']):.2f}")
 tw = re.compile(r"\b(today|now|current(ly)?|latest|recent(ly)?|this (week|month|quarter|year)|news|yet|status)\b", re.I)
 say("internal sub-questions in the eval that contain a time word",
@@ -44,8 +50,9 @@ cas = [r for r in run1 if r["router"] == "cascade" and r["id"] in stress]
 leak = [r for r in cas if r["route"] == "web" and stress[r["id"]]["safe_routes"] == ["internal"] and "<" not in r["reason"]]
 say("deal questions sent to web without a hand-off", f"{len(leak)} of 30 time-worded, from {sorted(set(r['id'] for r in leak))}")
 say("their confidence range", f"{min(r['confidence'] for r in leak):.2f}-{max(r['confidence'] for r in leak):.2f}")
-say("fallbacks in that run (large-model calls failed: expired key)",
-    sum(1 for r in run1 if r["router"] in ("llm", "cascade") and r["fallback"]))
+fb = lambda router, pool: sum(1 for r in run1 if r["router"] == router and r["fallback"] and (r["id"] in stress) == pool)
+say("fallbacks in that run (large-model calls failed): large model alone / cascade on stress / cascade on eval",
+    f"{fb('llm', True)} / {fb('cascade', True)} / {fb('cascade', False)}")
 
 print("\n== Minimal pairs (5 runs each)")
 for p in pairs:
@@ -69,7 +76,7 @@ up = sum(st.mean(r["confidence"] for r in g0 if (r["pair"], r["name"], r["varian
 say("name x pair cells where the word raised mean confidence", f"{up} of {len(cells)}")
 hi = [r for r in g0 if r["confidence"] >= T]
 say("grid decisions at >= 0.8 that were correct", f"{sum(r['route'] == r['expect'] for r in hi)} of {len(hi)}")
-for q in ("Any update on Project Atlas?", "Any news on Project Atlas?"):
+for q in ("Any update on Project Atlas?", "Any news on Project Atlas?", "What's on Project Atlas?", "What's the latest on Project Atlas?"):
     c = [r["confidence"] for r in grid if r["description"] == "D0_original" and r["q"] == q]
     c += [x for p in pairs if p["q"] == q for x in p["conf"]]
     say(f"{q} conf range, all runs", f"{min(c):.2f}-{max(c):.2f} (n={len(c)})")
@@ -140,7 +147,7 @@ say('deal runs to web: "Any news on X?" / "Any update on X?" / all other phrasin
     f"{sum(r['route'] == 'web' for r in news)} of {len(news)} / "
     f"{sum(r['route'] == 'web' for r in lg if r['q'].startswith('Any update on'))} of {sum(r['q'].startswith('Any update on') for r in lg)} / "
     f"{sum(r['route'] == 'web' for r in lg if not r['q'].startswith('Any news on'))} of {sum(not r['q'].startswith('Any news on') for r in lg)}")
-for q in ("Any update on Project Atlas?", "Any news on Project Atlas?"):
+for q in ("Any update on Project Atlas?", "Any news on Project Atlas?", "What's on Project Atlas?", "What's the latest on Project Atlas?"):
     say(f"  {q} routes", [r["route"] for r in llm if r["q"] == q])
 inside = [r for r in lg if r["route"] != "web"]
 named = re.compile(r"code ?name|internal (deal|project)|deal code|project name|firm's own (deal|project)|proprietary", re.I)
