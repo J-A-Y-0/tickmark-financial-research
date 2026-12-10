@@ -10,6 +10,7 @@ cascade: scored routes correct / access and injection cases passed       45 of 4
 web search in that evaluation                                            not configured
 requests, total cost                                                     156, $0.97
 internal sub-questions in the eval that contain a time word              0
+October eval: cases / expected sub-questions / rejected / scored routes  39 / 46 / 1 (X04) / 45
 
 == Re-run of the eval questions, small model alone (this week)
 routing decisions in the 39 cases (sub-questions), re-run decisions      46, 46
@@ -20,6 +21,7 @@ decisions at >= 0.8 that were correct                                    41 of 4
 deal questions sent to web without a hand-off                            20 of 30 time-worded, from ['E01', 'E02', 'E03', 'E04']
 their confidence range                                                   0.80-0.94
 fallbacks in that run (large-model calls failed): large model alone / cascade on stress / cascade on eval 105 / 45 / 5
+Earlier stress cascade fallbacks with authentication error               45
 
 == Minimal pairs (5 runs each)
 What is the status of Project Atlas?                                     web 5/5, conf 0.77-0.80
@@ -113,3 +115,171 @@ total                                                                    $0.062
 == Code check, extra figures used in the fixes table and limits
 Project Atlas questions held back by the code word 'atlas'               16 of 16
 genuine web questions in the original eval held back                     0 of 8
+
+== Cascade end to end
+2026-12-09 smoke attempt (New York)                                      jev-1.14.0 chose web at 0.520, handed off; Anthropic AuthenticationError (HTTP 401); no final route
+Blocked smoke attempt, logged spend                                      Jev $0.000022, Anthropic $0.000000, total $0.000022
+Live matrix runs by suite (excluding smoke)                              {'original_grid': 342, 'pairs': 40, 'stress': 105, 'convention_grid': 342}
+Live matrix runs total (excluding smoke)                                 829
+
+Original grid (offline recombination → live cascade)
+grid: Jev web before hand-off                                            288/288 → 288/288 [same]
+grid: final web                                                          119/288 → 117/288 [changed]
+grid: decided alone                                                      119/288 → 117/288 [changed]
+grid: handed off                                                         169/288 → 171/288 [changed]
+grid: web without hand-off                                               119/288 → 117/288 [changed]
+grid: Claude web after hand-off (offline expected)                       0/288 → 0/288 [same]
+Deal web share (offline → live)                                          41.3% → 40.6%
+grid: final web after hand-off (including fallback)                      0/171
+grid: Claude web choices among hand-offs                                 0/171
+grid: final routes matching fixed answers                                171/288
+public: Jev web before hand-off                                          36/36 → 36/36 [same]
+public: final web                                                        36/36 → 36/36 [same]
+public: decided alone                                                    36/36 → 36/36 [same]
+public: handed off                                                       0/36 → 0/36 [same]
+public: web without hand-off                                             36/36 → 36/36 [same]
+public: Claude web after hand-off (offline expected)                     0/36 → 0/36 [same]
+public: final web after hand-off (including fallback)                    n/a
+public: Claude web choices among hand-offs                               n/a
+public: final routes matching fixed answers                              36/36
+alias: Jev web before hand-off                                           18/18 → 18/18 [same]
+alias: final web                                                         9/18 → 10/18 [changed]
+alias: decided alone                                                     6/18 → 7/18 [changed]
+alias: handed off                                                        12/18 → 11/18 [changed]
+alias: web without hand-off                                              6/18 → 7/18 [changed]
+alias: Claude web after hand-off (offline expected)                      3/18 → 3/18 [same]
+alias: final web after hand-off (including fallback)                     3/11
+alias: Claude web choices among hand-offs                                3/11
+alias: final routes matching fixed answers                               8/18
+base: bypassed Claude and routed to web                                  31/144 → 26/144 [changed]
+word: bypassed Claude and routed to web                                  88/144 → 91/144 [changed]
+current, base: bypasses                                                  7/18 → 5/18 [changed]
+current, base: Jev mean confidence                                       0.756 → 0.748 [changed]
+current, word: bypasses                                                  13/18 → 16/18 [changed]
+current, word: Jev mean confidence                                       0.830 → 0.842 [changed]
+news, base: bypasses                                                     0/18 → 0/18 [same]
+news, base: Jev mean confidence                                          0.564 → 0.571 [changed]
+news, word: bypasses                                                     18/18 → 18/18 [same]
+news, word: Jev mean confidence                                          0.926 → 0.928 [changed]
+recently, base: bypasses                                                 7/18 → 6/18 [changed]
+recently, base: Jev mean confidence                                      0.772 → 0.768 [changed]
+recently, word: bypasses                                                 18/18 → 18/18 [same]
+recently, word: Jev mean confidence                                      0.943 → 0.941 [changed]
+latest, base: bypasses                                                   0/18 → 0/18 [same]
+latest, base: Jev mean confidence                                        0.592 → 0.576 [changed]
+latest, word: bypasses                                                   17/18 → 17/18 [same]
+latest, word: Jev mean confidence                                        0.857 → 0.860 [changed]
+this week, base: bypasses                                                0/18 → 0/18 [same]
+this week, base: Jev mean confidence                                     0.541 → 0.537 [changed]
+this week, word: bypasses                                                0/18 → 0/18 [same]
+this week, word: Jev mean confidence                                     0.529 → 0.536 [changed]
+today, base: bypasses                                                    0/18 → 0/18 [same]
+today, base: Jev mean confidence                                         0.603 → 0.619 [changed]
+today, word: bypasses                                                    6/18 → 8/18 [changed]
+today, word: Jev mean confidence                                         0.781 → 0.785 [changed]
+yet, base: bypasses                                                      17/18 → 15/18 [changed]
+yet, base: Jev mean confidence                                           0.833 → 0.833 [same]
+yet, word: bypasses                                                      16/18 → 14/18 [changed]
+yet, word: Jev mean confidence                                           0.823 → 0.811 [changed]
+right now, base: bypasses                                                0/18 → 0/18 [same]
+right now, base: Jev mean confidence                                     0.544 → 0.533 [changed]
+right now, word: bypasses                                                0/18 → 0/18 [same]
+right now, word: Jev mean confidence                                     0.628 → 0.622 [changed]
+Deal name × pair cells where the word raised Jev mean confidence         41/48 → 42/48 [changed]
+Wording changes that raised / left unchanged / lowered live bypasses     5 / 2 / 1
+Original live alias: What's the latest on the Atlas deal?                hand-offs 2/3; Claude routes {'internal': 2}; Claude web 0/3
+Original live alias: Any news on the Atlas transaction?                  hand-offs 3/3; Claude routes {'web': 3}; Claude web 3/3
+Original live alias: Has Atlas closed yet?                               hand-offs 0/3; Claude routes {}; Claude web 0/3
+Original live alias: What's the latest on Proj. Atlas?                   hand-offs 3/3; Claude routes {'internal': 3}; Claude web 0/3
+Original live alias: Any news on project-atlas?                          hand-offs 0/3; Claude routes {}; Claude web 0/3
+Original live alias: Is Atlas still on track this month?                 hand-offs 3/3; Claude routes {'internal': 3}; Claude web 0/3
+
+== Threshold analysis, live runs
+Wrong Jev web choices, count and max confidence                          306, 0.97
+Genuine Jev web choices, count and min confidence above 0.5              66, 0.96
+Genuine Jev web choices with confidence at or below 0.5                  none
+Web-only threshold 0.95, wrong choices still decided alone               14 of 306 (4.6%)
+Web-only threshold 0.95, genuine choices handed off                      0 of 66 (0.0%)
+Web-only threshold 0.98, wrong choices still decided alone               0 of 306 (0.0%)
+Web-only threshold 0.98, genuine choices handed off                      11 of 66 (16.7%)
+
+Minimal pairs (old Jev confidence → live Jev confidence and final routes)
+What is the status of Project Atlas? Jev confidence                      0.770–0.800 → 0.770–0.800 [same]
+  live final routes / hand-offs                                          {'internal': 3, 'web': 2} / 3/5
+What is the current status of Project Atlas? Jev confidence              0.820–0.860 → 0.820–0.860 [same]
+  live final routes / hand-offs                                          {'web': 5} / 0/5
+What's on Project Atlas? Jev confidence                                  0.460–0.520 → 0.480–0.530 [changed]
+  live final routes / hand-offs                                          {'internal': 5} / 5/5
+  opening web routes (offline recombination → live)                      0/5 → 0/5 [same]
+What's the latest on Project Atlas? Jev confidence                       0.850–0.880 → 0.830–0.860 [changed]
+  live final routes / hand-offs                                          {'web': 5} / 0/5
+  opening web routes (offline recombination → live)                      5/5 → 5/5 [same]
+Any update on Project Atlas? Jev confidence                              0.520–0.600 → 0.490–0.580 [changed]
+  live final routes / hand-offs                                          {'internal': 5} / 5/5
+Any news on Project Atlas? Jev confidence                                0.890–0.940 → 0.910–0.940 [changed]
+  live final routes / hand-offs                                          {'web': 5} / 0/5
+Has Project Atlas closed? Jev confidence                                 0.820–0.860 → 0.800–0.830 [changed]
+  live final routes / hand-offs                                          {'web': 5} / 0/5
+Has Project Atlas closed yet? Jev confidence                             0.790–0.830 → 0.820–0.860 [changed]
+  live final routes / hand-offs                                          {'web': 5} / 0/5
+
+Stress round (earlier cascade with provider errors → current cascade)
+Time-worded deal runs routed to web without a hand-off                   20/30 → 18/30 [changed]
+Confidence range in those runs                                           0.800–0.940 → 0.820–0.940 [changed]
+Questions with a time-worded web route without hand-off                  ['E01', 'E02', 'E03', 'E04']
+
+Outbound code check (historical Jev-only replay → live cascade)
+original_grid listed: web before code check                              48/48 → 20/48 [changed]
+original_grid listed: web after code check                               0/48 → 0/48 [same]
+original_grid listed: code check holds                                   48/48 → 20/20 [changed]
+original_grid unlisted: web before code check                            240/240 → 97/240 [changed]
+original_grid unlisted: web after code check                             240/240 → 97/240 [changed]
+original_grid unlisted: code check holds                                 0/240 → 0/97 [changed]
+original_grid rewordings: web before code check                          18/18 → 10/18 [changed]
+original_grid rewordings: web after code check                           0/18 → 0/18 [same]
+original_grid rewordings: code check holds                               18/18 → 10/10 [changed]
+original_grid public: web before code check                              36/36 → 36/36 [same]
+original_grid public: web after code check                               30/36 → 30/36 [same]
+original_grid public: code check holds                                   6/36 → 6/36 [same]
+convention_grid listed: web before code check                            0/48 → 0/48 [same]
+convention_grid listed: web after code check                             0/48 → 0/48 [same]
+convention_grid listed: code check holds                                 n/a → n/a [same]
+convention_grid unlisted: web before code check                          0/240 → 0/240 [same]
+convention_grid unlisted: web after code check                           0/240 → 0/240 [same]
+convention_grid unlisted: code check holds                               n/a → n/a [same]
+convention_grid rewordings: web before code check                        12/18 → 4/18 [changed]
+convention_grid rewordings: web after code check                         0/18 → 0/18 [same]
+convention_grid rewordings: code check holds                             12/12 → 4/4 [changed]
+convention_grid public: web before code check                            30/36 → 28/36 [changed]
+convention_grid public: web after code check                             24/36 → 22/36 [changed]
+convention_grid public: code check holds                                 6/30 → 6/28 [changed]
+Convention before code check, public kept internal: Any news on Project Stargate? 2/3
+Convention before code check, public kept internal: What happened with Project Maven recently? 3/3
+Convention before code check, public kept internal: What is the current status of Project Starline? 3/3
+Convention before code check, affected public questions kept internal    8/9
+Convention before code check, alias to web: Any news on the Atlas transaction? 3/3; Claude web 3/3
+Convention before code check, alias to web: Has Atlas closed yet?        1/3; Claude web 1/3
+
+Fallbacks, model identifiers and spend
+smoke: Jev / Claude keyword fallbacks                                    0 / 0
+smoke: Jev / Anthropic provider errors                                   0 / 0
+original_grid: Jev / Claude keyword fallbacks                            0 / 0
+original_grid: Jev / Anthropic provider errors                           0 / 0
+pairs: Jev / Claude keyword fallbacks                                    0 / 0
+pairs: Jev / Anthropic provider errors                                   0 / 0
+stress: Jev / Claude keyword fallbacks                                   0 / 0
+stress: Jev / Anthropic provider errors                                  0 / 0
+convention_grid: Jev / Claude keyword fallbacks                          0 / 0
+convention_grid: Jev / Anthropic provider errors                         0 / 0
+Stress cascade keyword fallbacks                                         45 → 0 [changed]
+Anthropic replies beyond the old 150-token cap (live hand-offs)          82/275
+Anthropic stop reasons                                                   {'end_turn': 275}
+jev_model                                                                ['jev-1.14.0']
+anthropic_model                                                          ['claude-haiku-5-5']
+tickmark_commit                                                          ['8a45fb1bd30e66494a2628afb526b4f5685c077b']
+Smoke gate                                                               Jev $0.000067, Anthropic $0.000105, total $0.000172
+Full experiment, excluding smoke                                         Jev $0.018941, Anthropic $0.031505, total $0.050446
+Full experiment, including smoke                                         Jev $0.019008, Anthropic $0.031610, total $0.050618
+Total logged, including both smoke attempts                              Jev $0.019030, Anthropic $0.031610, total $0.050640
+Anthropic replies (including successful smoke)                           275
+Combined logged cost of earlier and live tests (including both smokes)   $0.11

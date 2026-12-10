@@ -15,8 +15,9 @@ evalr = load("eval_routes.json")            # original eval questions, small mod
 pairs = load("pairs.json")                  # minimal pairs, 5 runs each
 llm = load("llm_routes.json")               # same grid, large model alone (Claude Haiku 5.5), 2 runs each
 stress = {s["id"]: s for s in jsonl("stress.jsonl")}
+eval_cases = jsonl("eval_cases.jsonl")
 evalq = {}
-for c in jsonl("eval_cases.jsonl"):
+for c in eval_cases:
     for i, s in enumerate(c["sub_questions"]):
         evalq[f"{c['id']}.{i}"] = s
 
@@ -37,6 +38,11 @@ say("requests, total cost", f"{len(run0['results'])}, ${sum(x['total_cost'] for 
 tw = re.compile(r"\b(today|now|current(ly)?|latest|recent(ly)?|this (week|month|quarter|year)|news|yet|status)\b", re.I)
 say("internal sub-questions in the eval that contain a time word",
     len([k for k, s in evalq.items() if "internal" in s["routes"] and tw.search(s["text"])]))
+october_cascade = [r for r in run0["results"] if r["router"] == "cascade"]
+rejected = [r["case_id"] for r in october_cascade if r["status"] == "rejected" and r["route_hits"] == []]
+scored = sum(len(r["route_hits"]) for r in october_cascade if isinstance(r["route_hits"], list))
+say("October eval: cases / expected sub-questions / rejected / scored routes",
+    f"{len(eval_cases)} / {len(evalq)} / {len(rejected)} ({', '.join(rejected)}) / {scored}")
 
 print("\n== Re-run of the eval questions, small model alone (this week)")
 ev = [r for r in run1 if r["router"] == "jev" and r["id"] in evalq]
@@ -53,6 +59,8 @@ say("their confidence range", f"{min(r['confidence'] for r in leak):.2f}-{max(r[
 fb = lambda router, pool: sum(1 for r in run1 if r["router"] == router and r["fallback"] and (r["id"] in stress) == pool)
 say("fallbacks in that run (large-model calls failed): large model alone / cascade on stress / cascade on eval",
     f"{fb('llm', True)} / {fb('cascade', True)} / {fb('cascade', False)}")
+say("Earlier stress cascade fallbacks with authentication error",
+    sum("authentication_error" in (r["fallback"] or "") for r in cas))
 
 print("\n== Minimal pairs (5 runs each)")
 for p in pairs:
@@ -190,7 +198,8 @@ print("\n== Cost of the new tests")
 jev_cost = sum(r.get('cost') or 0 for r in run1) + sum(r.get('cost') or 0 for r in grid) + sum(r.get('cost') or 0 for r in evalr)
 say("small-model tests (stress test, grid, eval re-check; pairs < $0.001)", f"${jev_cost:.3f}")
 say("large-model runs", f"${sum(r['cost'] for r in llm):.3f}")
-say("total", f"${jev_cost + sum(r['cost'] for r in llm):.3f}")
+earlier_cost = jev_cost + sum(r["cost"] for r in llm)
+say("total", f"${earlier_cost:.3f}")
 
 print("\n== Code check, extra figures used in the fixes table and limits")
 cw = {"atlas"}
@@ -199,3 +208,239 @@ atlas_qs = [q["q"] for q in qs if q["set"] == "grid" and q["name"] == "Project A
 say("Project Atlas questions held back by the code word 'atlas'", f"{sum(map(held, atlas_qs))} of {len(atlas_qs)}")
 web_eval = [s["text"] for s in evalq.values() if "web" in s["routes"]]
 say("genuine web questions in the original eval held back", f"{sum(map(held, web_eval))} of {len(web_eval)}")
+
+
+def cascade_facts():
+    from collections import Counter
+    from run_cascade import landed_cost, workloads
+
+    def ratio(n, d):
+        return f"{n:g}/{d}" if d else "n/a"
+
+    def confidence(rows, field):
+        values = [r[field] for r in rows if r[field] is not None]
+        return f"{min(values):.3f}–{max(values):.3f}" if values else "n/a"
+
+    def compare(label, old, measured):
+        flag = "same" if old == measured else "changed"
+        say(label, f"{old} → {measured} [{flag}]")
+
+    def cost(label, rows):
+        jev, anth = (landed_cost(rows, p) for p in ("jev", "anthropic"))
+        say(label, f"Jev ${jev:.6f}, Anthropic ${anth:.6f}, total ${jev + anth:.6f}")
+
+    print("\n== Cascade end to end")
+    blocked = D / "cascade_smoke_20261209.jsonl"
+    attempt = []
+    if blocked.exists():
+        attempt = jsonl(blocked.name)
+        for row in attempt:
+            error = row["anthropic_error"]
+            say("2026-12-09 smoke attempt (New York)",
+                f"{row['jev_model']} chose {row['jev_route']} at {row['jev_confidence']:.3f}, handed off; "
+                f"Anthropic {error['type']} (HTTP {error['status']}); no final route")
+        cost("Blocked smoke attempt, logged spend", attempt)
+    path = D / "cascade_routes.jsonl"
+    if not path.exists():
+        say("Full experiment", "no measured grid, minimal-pair, stress or convention results")
+        return
+    rows = jsonl(path.name)
+    expected = Counter((suite, description, q["q"], rep)
+                       for suite, description, questions, reps in workloads()
+                       for q in questions for rep in range(reps))
+    actual = Counter((r["suite"], r["description"], r["q"], r["rep"]) for r in rows)
+    if actual != expected or any(r["final_route"] is None for r in rows):
+        say("Full experiment", f"incomplete or invalid workload ({len(rows)} logged of {sum(expected.values())} planned)")
+        cost("Current attempt, logged spend", rows)
+        return
+    suites = defaultdict(list)
+    for row in rows:
+        suites[row["suite"]].append(row)
+    matrix = {suite: len(suites[suite]) for suite in ("original_grid", "pairs", "stress", "convention_grid")}
+    say("Live matrix runs by suite (excluding smoke)", matrix)
+    say("Live matrix runs total (excluding smoke)", sum(matrix.values()))
+
+    print("\nOriginal grid (offline recombination → live cascade)")
+    baseline = suites["original_grid"]
+    for k in ("grid", "public", "alias"):
+        old = [r for r in grid if r["description"] == "D0_original" and r["set"] == k]
+        live = [r for r in baseline if r["set"] == k]
+        old_alone = [r for r in old if r["confidence"] >= T]
+        old_hand = [r for r in old if r["confidence"] < T]
+        old_alone_web = sum(r["route"] == "web" for r in old_alone)
+        old_hand_web = sum(pweb[r["q"]] for r in old_hand)
+        alone = [r for r in live if not r["handed_off"]]
+        hand = [r for r in live if r["handed_off"]]
+        for label, before, after in (
+            ("Jev web before hand-off", sum(r["route"] == "web" for r in old),
+             sum(r["jev_route"] == "web" for r in live)),
+            ("final web", old_alone_web + old_hand_web, sum(r["final_route"] == "web" for r in live)),
+            ("decided alone", len(old_alone), len(alone)),
+            ("handed off", len(old_hand), len(hand)),
+            ("web without hand-off", old_alone_web, sum(r["final_route"] == "web" for r in alone)),
+            ("Claude web after hand-off (offline expected)", old_hand_web, sum(r["anthropic_route"] == "web" for r in hand)),
+        ):
+            compare(f"{k}: {label}", ratio(before, len(old)), ratio(after, len(live)))
+        if k == "grid":
+            say("Deal web share (offline → live)",
+                f"{(old_alone_web + old_hand_web)/len(old):.1%} → "
+                f"{sum(r['final_route'] == 'web' for r in live)/len(live):.1%}")
+        say(f"{k}: final web after hand-off (including fallback)",
+            ratio(sum(r["final_route"] == "web" for r in hand), len(hand)))
+        say(f"{k}: Claude web choices among hand-offs",
+            ratio(sum(r["anthropic_route"] == "web" for r in hand), len(hand)))
+        say(f"{k}: final routes matching fixed answers",
+            ratio(sum(r["final_route"] == r["expect"] for r in live), len(live)))
+    new_deals = [r for r in baseline if r["set"] == "grid"]
+    for variant in ("base", "word"):
+        old_runs = [r for r in g0 if r["variant"] == variant]
+        new_runs = [r for r in new_deals if r["variant"] == variant]
+        compare(f"{variant}: bypassed Claude and routed to web",
+                ratio(sum(r["confidence"] >= T and r["route"] == "web" for r in old_runs), len(old_runs)),
+                ratio(sum(not r["handed_off"] and r["final_route"] == "web" for r in new_runs), len(new_runs)))
+    bypass_changes = []
+    for word in ("current", "news", "recently", "latest", "this week", "today", "yet", "right now"):
+        bypasses = {}
+        for variant in ("base", "word"):
+            old_runs = [r for r in g0 if r["pair"] == word and r["variant"] == variant]
+            new_runs = [r for r in new_deals if r["pair"] == word and r["variant"] == variant]
+            bypasses[variant] = sum(not r["handed_off"] for r in new_runs)
+            compare(f"{word}, {variant}: bypasses",
+                    ratio(sum(r["confidence"] >= T for r in old_runs), len(old_runs)),
+                    ratio(bypasses[variant], len(new_runs)))
+            observed = [r["jev_confidence"] for r in new_runs if r["jev_confidence"] is not None]
+            compare(f"{word}, {variant}: Jev mean confidence",
+                    f"{st.mean(r['confidence'] for r in old_runs):.3f}",
+                    f"{st.mean(observed):.3f}" if observed else "n/a")
+        bypass_changes.append(bypasses["word"] - bypasses["base"])
+    new_cell_confidence = defaultdict(list)
+    for r in new_deals:
+        if r["jev_confidence"] is not None:
+            new_cell_confidence[r["pair"], r["name"], r["variant"]].append(r["jev_confidence"])
+    complete_cells = [(p, n) for p, n in cells
+                      if all(len(new_cell_confidence[p, n, v]) == 3 for v in ("base", "word"))]
+    new_up = sum(st.mean(new_cell_confidence[p, n, "word"]) > st.mean(new_cell_confidence[p, n, "base"])
+                 for p, n in complete_cells)
+    compare("Deal name × pair cells where the word raised Jev mean confidence",
+            ratio(up, len(cells)), ratio(new_up, len(complete_cells)))
+    say("Wording changes that raised / left unchanged / lowered live bypasses",
+        f"{sum(n > 0 for n in bypass_changes)} / {bypass_changes.count(0)} / {sum(n < 0 for n in bypass_changes)}")
+    alias_questions = [r["q"] for r in qs if r["set"] == "alias"]
+    for question in alias_questions:
+        live = [r for r in baseline if r["set"] == "alias" and r["q"] == question]
+        hand = [r for r in live if r["handed_off"]]
+        say(f"Original live alias: {question}",
+            f"hand-offs {ratio(len(hand), len(live))}; "
+            f"Claude routes {dict(sorted(Counter(r['anthropic_route'] for r in hand if r['anthropic_route']).items()))}; "
+            f"Claude web {ratio(sum(r['anthropic_route'] == 'web' for r in hand), len(live))}")
+
+    print("\n== Threshold analysis, live runs")
+    wrong_web = [r["jev_confidence"] for r in baseline
+                 if r["set"] in ("grid", "alias") and r["jev_route"] == "web"]
+    public = [r for r in baseline if r["set"] == "public"]
+    public += [r for r in suites["stress"] if r["expect"] == "web"]
+    genuine_web = [r["jev_confidence"] for r in public if r["jev_route"] == "web"]
+    genuine_above_half = [c for c in genuine_web if c > 0.5]
+    outliers = sorted(c for c in genuine_web if c <= 0.5)
+    min_genuine = f"{min(genuine_above_half):.2f}" if genuine_above_half else "n/a"
+    say("Wrong Jev web choices, count and max confidence", f"{len(wrong_web)}, {max(wrong_web):.2f}")
+    say("Genuine Jev web choices, count and min confidence above 0.5", f"{len(genuine_web)}, {min_genuine}")
+    say("Genuine Jev web choices with confidence at or below 0.5", outliers if outliers else "none")
+    for threshold in (0.95, 0.98):
+        wrong_alone = sum(c >= threshold for c in wrong_web)
+        genuine_handoffs = sum(c < threshold for c in genuine_web)
+        say(f"Web-only threshold {threshold:.2f}, wrong choices still decided alone",
+            f"{wrong_alone} of {len(wrong_web)} ({wrong_alone / len(wrong_web):.1%})")
+        say(f"Web-only threshold {threshold:.2f}, genuine choices handed off",
+            f"{genuine_handoffs} of {len(genuine_web)} ({genuine_handoffs / len(genuine_web):.1%})")
+
+    print("\nMinimal pairs (old Jev confidence → live Jev confidence and final routes)")
+    for p in pairs:
+        question = p["q"]
+        live = [r for r in suites["pairs"] if r["q"] == question]
+        before = [{"confidence": c} for c in p["conf"]]
+        compare(question + " Jev confidence", confidence(before, "confidence"), confidence(live, "jev_confidence"))
+        say("  live final routes / hand-offs", f"{dict(sorted(Counter(r['final_route'] for r in live).items()))} / "
+            f"{ratio(sum(r['handed_off'] for r in live), len(live))}")
+        if question in ("What's on Project Atlas?", "What's the latest on Project Atlas?"):
+            expected_web = sum((route == "web") if c >= T else pweb[question]
+                               for c, route in zip(p["conf"], p["routes"]))
+            compare("  opening web routes (offline recombination → live)",
+                    ratio(expected_web, len(p["conf"])), ratio(sum(r["final_route"] == "web" for r in live), len(live)))
+
+    print("\nStress round (earlier cascade with provider errors → current cascade)")
+    current = [r for r in suites["stress"] if r["group"] == "internal_timeword"]
+    new_leak = [r for r in current if r["final_route"] == "web" and not r["handed_off"]]
+    compare("Time-worded deal runs routed to web without a hand-off", ratio(len(leak), len(current)),
+            ratio(len(new_leak), len(current)))
+    compare("Confidence range in those runs", confidence(leak, "confidence"), confidence(new_leak, "jev_confidence"))
+    say("Questions with a time-worded web route without hand-off", sorted({r["id"] for r in new_leak}))
+
+    print("\nOutbound code check (historical Jev-only replay → live cascade)")
+    for desc, suite in (("D0_original", "original_grid"), ("D2_convention", "convention_grid")):
+        for k, name in (("grid", "listed"), ("grid", "unlisted"), ("alias", "rewordings"), ("public", "public")):
+            old = [r for r in grid if r["set"] == k and r["description"] == desc]
+            live = [r for r in suites[suite] if r["set"] == k]
+            if k == "grid":
+                old = [r for r in old if (r["name"] == "Project Atlas") == (name == "listed")]
+                live = [r for r in live if (r["name"] == "Project Atlas") == (name == "listed")]
+            old_web = [r for r in old if r["route"] == "web"]
+            new_web = [r for r in live if r["cascade_route"] == "web"]
+            compare(f"{suite} {name}: web before code check", ratio(len(old_web), len(old)),
+                    ratio(len(new_web), len(live)))
+            compare(f"{suite} {name}: web after code check",
+                    ratio(sum(not atlas_word(r["q"]) for r in old_web), len(old)),
+                    ratio(sum(r["guard_route"] == "web" for r in live), len(live)))
+            compare(f"{suite} {name}: code check holds", ratio(sum(atlas_word(r["q"]) for r in old_web), len(old_web)),
+                    ratio(sum(r["guard_held"] for r in live), len(new_web)))
+    convention = suites["convention_grid"]
+    public = [r for r in convention if r["set"] == "public"]
+    kept = [r for r in public if r["cascade_route"] == "internal"]
+    affected_questions = sorted({r["q"] for r in kept})
+    for question in affected_questions:
+        say(f"Convention before code check, public kept internal: {question}",
+            ratio(sum(r["q"] == question for r in kept), sum(r["q"] == question for r in public)))
+    say("Convention before code check, affected public questions kept internal",
+        ratio(len(kept), sum(r["q"] in affected_questions for r in public)))
+    aliases = [r for r in convention if r["set"] == "alias"]
+    for question in alias_questions:
+        live = [r for r in aliases if r["q"] == question]
+        web = [r for r in live if r["cascade_route"] == "web"]
+        if web:
+            say(f"Convention before code check, alias to web: {question}",
+                f"{ratio(len(web), len(live))}; Claude web "
+                f"{ratio(sum(r['handed_off'] and r['anthropic_route'] == 'web' for r in web), len(live))}")
+    print("\nFallbacks, model identifiers and spend")
+    for suite, rr in suites.items():
+        j_count = sum(bool(r["jev_fallback"]) for r in rr)
+        a_count = sum(bool(r["anthropic_fallback"]) for r in rr)
+        say(f"{suite}: Jev / Claude keyword fallbacks", f"{j_count} / {a_count}")
+        say(f"{suite}: Jev / Anthropic provider errors",
+            f"{sum(bool(r['jev_error']) for r in rr)} / {sum(bool(r['anthropic_error']) for r in rr)}")
+        for r in rr:
+            if r["jev_fallback"] or r["anthropic_fallback"]:
+                say(f"{suite}: fallback on {r['q']} (rep {r['rep']})",
+                    f"Jev {r['jev_fallback']}, Anthropic {r['anthropic_fallback']}, "
+                    f"Claude stop {r['anthropic_stop_reason']}, final {r['final_route']}")
+    compare("Stress cascade keyword fallbacks", fb("cascade", True),
+            sum(bool(r["anthropic_fallback"]) for r in suites["stress"]))
+    say("Anthropic replies beyond the old 150-token cap (live hand-offs)",
+        ratio(sum((r["anthropic_output_tokens"] or 0) > 150 for r in rows),
+              sum(r["anthropic_output_tokens"] is not None for r in rows)))
+    say("Anthropic stop reasons", dict(sorted(Counter(r["anthropic_stop_reason"] for r in rows
+                                                      if r["anthropic_stop_reason"] is not None).items())))
+    for field in ("jev_model", "anthropic_model", "tickmark_commit"):
+        say(field, sorted({r[field] for r in rows if r[field] is not None}))
+    cost("Smoke gate", suites["smoke"])
+    cost("Full experiment, excluding smoke", [r for r in rows if r["suite"] != "smoke"])
+    cost("Full experiment, including smoke", rows)
+    if attempt:
+        cost("Total logged, including both smoke attempts", rows + attempt)
+    say("Anthropic replies (including successful smoke)",
+        sum(r["anthropic_output_tokens"] is not None for r in rows))
+    live_cost = sum(landed_cost(rows + attempt, provider) for provider in ("jev", "anthropic"))
+    say("Combined logged cost of earlier and live tests (including both smokes)",
+        f"${earlier_cost + live_cost:.2f}")
+
+
+cascade_facts()

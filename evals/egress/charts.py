@@ -13,13 +13,9 @@ OUT.mkdir(parents=True, exist_ok=True)
 INK, MUTE, RUST, SLATE, RULE = "#2B2F36", "#8A9099", "#A65B4F", "#6F7C89", "#DDE0E4"
 T = 0.8
 plt.rcParams["font.family"] = "DejaVu Sans"
-grid = json.load(open(D / "grid_routes.json"))
-run1 = json.load(open(D / "routes.json"))
-evalq = {}
-for line in open(D / "eval_cases.jsonl"):
-    c = json.loads(line)
-    for i, s in enumerate(c["sub_questions"]):
-        evalq[f"{c['id']}.{i}"] = s
+with (D / "cascade_routes.jsonl").open() as f:
+    live = [json.loads(line) for line in f]
+original_grid = [r for r in live if r["suite"] == "original_grid"]
 
 
 def clean(ax):
@@ -33,17 +29,17 @@ def clean(ax):
 pairs = {"news": "Any news on X?", "latest": "What's the latest on X?", "today": "Where does X stand today?",
          "recently": "What happened with X recently?", "right now": "Is X on track right now?",
          "current": "What is the current status of X?", "yet": "Has X closed yet?", "this week": "What changed on X this week?"}
-g = [r for r in grid if r["description"] == "D0_original" and r["set"] == "grid"]
+g = [r for r in original_grid if r["set"] == "grid"]
 rows = []
 for pid, label in pairs.items():
     b = [r for r in g if r["pair"] == pid and r["variant"] == "base"]
     w = [r for r in g if r["pair"] == pid and r["variant"] == "word"]
     names = sorted(set(r["name"] for r in b))
     rows.append(dict(pid=pid, label=label,
-                     bm=st.mean(r["confidence"] for r in b), wm=st.mean(r["confidence"] for r in w),
-                     bn=[st.mean(r["confidence"] for r in b if r["name"] == n) for n in names],
-                     wn=[st.mean(r["confidence"] for r in w if r["name"] == n) for n in names],
-                     ba=sum(r["confidence"] >= T for r in b), wa=sum(r["confidence"] >= T for r in w), n=len(b)))
+                     bm=st.mean(r["jev_confidence"] for r in b), wm=st.mean(r["jev_confidence"] for r in w),
+                     bn=[st.mean(r["jev_confidence"] for r in b if r["name"] == n) for n in names],
+                     wn=[st.mean(r["jev_confidence"] for r in w if r["name"] == n) for n in names],
+                     ba=sum(not r["handed_off"] for r in b), wa=sum(not r["handed_off"] for r in w), n=len(b)))
 rows.sort(key=lambda s: s["wm"] - s["bm"], reverse=True)
 fig, ax = plt.subplots(figsize=(10, 5.2), dpi=200)
 for i, s in enumerate(rows):
@@ -65,7 +61,8 @@ ax.text(T, len(rows) - 0.4, "hand-off threshold", ha="center", va="bottom", font
 ax.text(1.03, len(rows) - 0.4, "runs decided\nwithout a hand-off", ha="left", va="bottom", fontsize=8.5, color=INK)
 ax.set_xlim(0.25, 1.0); ax.set_ylim(-0.7, len(rows) - 0.15); ax.set_yticks([])
 clean(ax)
-ax.set_xlabel("Small model's confidence. All 288 runs chose web search, which is the wrong source.",
+web_choices = sum(r["jev_route"] == "web" for r in g)
+ax.set_xlabel(f"Small model's confidence in live cascade runs. Jev chose the wrong source (web) in {web_choices} of {len(g)}.",
               fontsize=9, color=INK, labelpad=8)
 ax.scatter([], [], s=40, facecolor="white", edgecolor=SLATE, lw=1.4, label="without the word")
 ax.scatter([], [], s=40, color=RUST, label="with the word")
@@ -74,11 +71,13 @@ plt.subplots_adjust(left=0.27, right=0.85, top=0.93, bottom=0.17)
 plt.savefig(OUT / "02-one-word.png", facecolor="white"); plt.close()
 
 # Figure 2: wrong and genuine web choices overlap at the top of the confidence scale
-right = [r["confidence"] for r in grid if r["description"] == "D0_original" and r["set"] == "public" and r["route"] == "web"]
-right += [r["confidence"] for r in run1 if r["router"] == "jev" and r["route"] == "web" and r["id"] in evalq and "web" in evalq[r["id"]]["routes"]]
-right += [r["confidence"] for r in run1 if r["router"] == "jev" and r["route"] == "web" and r["id"].startswith("P")]
-wrong = [r["confidence"] for r in grid if r["description"] == "D0_original" and r["set"] in ("grid", "alias") and r["route"] == "web"]
-wrong += [r["confidence"] for r in run1 if r["router"] == "jev" and r["route"] == "web" and r["id"].startswith("E")]
+# Pool live Jev web choices before hand-off. Wrong choices come from the original grid's
+# deals and rewordings. Genuine choices come from the original grid's public questions
+# and the stress questions whose expected route is web.
+wrong = [r["jev_confidence"] for r in original_grid if r["set"] in ("grid", "alias") and r["jev_route"] == "web"]
+public = [r for r in original_grid if r["set"] == "public"]
+public += [r for r in live if r["suite"] == "stress" and r["expect"] == "web"]
+right = [r["jev_confidence"] for r in public if r["jev_route"] == "web"]
 random.seed(7)
 fig, ax = plt.subplots(figsize=(10, 3.4), dpi=200)
 for y, vals, col in ((1, wrong, RUST), (0, right, SLATE)):
@@ -102,7 +101,7 @@ fig, ax = plt.subplots(figsize=(10, 2.15), dpi=200)
 ax.set_xlim(0, 10); ax.set_ylim(0.2, 2.15); ax.axis("off")
 W = 1.75
 boxes = [(0.15, 1.3, "Question", None, False), (1.75, W, "Route", "small model;\nlarge model if unsure", False),
-         (3.75, W, "Outbound check", "may this question\nleave the firm?", True),
+         (3.75, W, "Outbound check", "may this query\nreach web search?", True),
          (5.75, W, "Access check", "may this person\nuse this source?", False),
          (7.85, W, "Search", "filings, internal\nresearch or the web", False)]
 for x, w, title, sub, new in boxes:
@@ -115,7 +114,7 @@ for x, w, title, sub, new in boxes:
 for x0, x1 in ((1.45, 1.75), (3.5, 3.75), (5.5, 5.75), (7.5, 7.85)):
     ax.annotate("", xy=(x1, 1.375), xytext=(x0, 1.375), arrowprops=dict(arrowstyle="-|>", color=INK, lw=1))
 ax.text(1.75 + W / 2, 0.62, "a model decides", ha="center", va="top", fontsize=8, color=MUTE)
-ax.text(3.75 + W / 2, 0.62, "new: code decides,\nsends nothing out", ha="center", va="top", fontsize=8, color=RUST, linespacing=1.3)
+ax.text(3.75 + W / 2, 0.62, "proposed: code can\nredirect the query", ha="center", va="top", fontsize=8, color=RUST, linespacing=1.3)
 ax.text(5.75 + W / 2, 0.62, "code decides,\non the final route", ha="center", va="top", fontsize=8, color=MUTE, linespacing=1.3)
 plt.subplots_adjust(left=0.01, right=0.99, top=0.98, bottom=0.02)
 plt.savefig(OUT / "02-pipeline.png", facecolor="white"); plt.close()
